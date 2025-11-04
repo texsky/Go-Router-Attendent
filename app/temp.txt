@@ -1,0 +1,242 @@
+        {/* Route Selection */}
+        {/* <Card> */}
+          <Text style={styles.cardTitle}>Select Route</Text>
+          <View style={styles.routeSelector}>
+            <TouchableOpacity
+              style={[
+                styles.routeButton,
+                selectedRoute === 'morning' && styles.routeButtonActive
+              ]}
+              onPress={() => setSelectedRoute('morning')}
+            >
+              <Text style={[
+                styles.routeButtonText,
+                selectedRoute === 'morning' && styles.routeButtonTextActive
+              ]}>Morning Route</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.routeButton,
+                selectedRoute === 'evening' && styles.routeButtonActive
+              ]}
+              onPress={() => setSelectedRoute('evening')}
+            >
+              <Text style={[
+                styles.routeButtonText,
+                selectedRoute === 'evening' && styles.routeButtonTextActive
+              ]}>Evening Route</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <View style={[
+            styles.routeInfo,
+            { backgroundColor: selectedRoute === 'morning' ? '#FEF3C7' : '#DBEAFE' }
+          ]}>
+            <View style={styles.routeInfoHeader}>
+              <View style={[
+                styles.routeIndicator,
+                { backgroundColor: selectedRoute === 'morning' ? '#F59E0B' : '#3B82F6' }
+              ]} />
+              <Text style={styles.routeInfoTitle}>
+                {selectedRoute === 'morning' ? 'Morning Route - Home to School' : 'Evening Route - School to Home'}
+              </Text>
+            </View>
+            <Text style={styles.routeInfoDesc}>
+              {selectedRoute === 'morning' 
+                ? 'Pickup students from home stops and transport to school'
+                : 'Pick up students from school and transport to home stops'
+              }
+            </Text>
+          </View>
+        {/* </Card> */}
+
+        {/* Trip Control */}
+        <LinearGradient
+          colors={tripActive ? ['#10B981', '#059669'] : ['#3B82F6', '#2563EB']}
+          style={styles.tripControl}
+        >
+          <View style={styles.tripHeader}>
+            <View>
+              <Text style={styles.tripTitle}>Bus {busInfo.number}</Text>
+              <Text style={styles.tripSubtitle}>{busInfo.route}</Text>
+            </View>
+            <View style={styles.tripIcon}>
+              {tripActive ? <Play size={24} color="#fff" /> : <Square size={24} color="#fff" />}
+            </View>
+          </View>
+          
+          <View style={styles.tripStatus}>
+            <View style={styles.tripStatusLeft}>
+              <View style={[
+                styles.statusIndicator,
+                tripActive && styles.statusIndicatorActive
+              ]} />
+              <Text style={styles.tripStatusText}>
+                {tripActive ? 'Trip Active' : 'Trip Inactive'}
+              </Text>
+            </View>
+            <Text style={styles.tripStopCount}>
+              Stop {busInfo.completedStops}/{busInfo.totalStops}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.tripButton}
+            onPress={tripActive ? handleEndTrip : handleStartTrip}
+          >
+            <View style={styles.tripButtonContent}>
+              {tripActive ? <Square size={16} color="#DC2626" /> : <Play size={16} color="#10B981" />}
+              <Text style={[
+                styles.tripButtonText,
+                { color: tripActive ? '#DC2626' : '#10B981' }
+              ]}>
+                {tripActive ? 'End Trip' : `Start ${selectedRoute} Trip`}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </LinearGradient>
+
+        {/* Route Progress */}
+        <Card>
+          <Text style={styles.cardTitle}>Route Progress</Text>
+          
+          <View style={styles.mapContainer}>
+            <LinearGradient
+              colors={['#D1FAE5', '#DBEAFE']}
+              style={styles.mockMap}
+            >
+              <View style={styles.mapLabel}>
+                <Text style={styles.mapLabelText}>
+                  {selectedRoute === 'morning' ? '🏠→🏫' : '🏫→🏠'}
+                </Text>
+              </View>
+            </LinearGradient>
+          </View>
+
+          <View style={styles.stopsContainer}>
+            {(selectedRoute === 'morning' ? morningStops : eveningStops).map((stop, index) => (
+              <View key={index} style={styles.stopItem}>
+                <View style={[
+                  styles.stopIndicator,
+                  index < busInfo.completedStops && styles.stopIndicatorCompleted
+                ]}>
+                  {index < busInfo.completedStops ? (
+                    <CheckCircle size={16} color="#fff" />
+                  ) : (
+                    <Text style={styles.stopNumber}>{index + 1}</Text>
+                  )}
+                </View>
+                <View style={styles.stopInfo}>
+                  <Text style={[
+                    styles.stopName,
+                    index < busInfo.completedStops && styles.stopNameCompleted
+                  ]}>
+                    {stop}
+                  </Text>
+                </View>
+                {index < busInfo.completedStops && (
+                  <Badge variant="secondary" style={styles.completedBadge}>
+                    <Text style={styles.completedBadgeText}>Completed</Text>
+                  </Badge>
+                )}
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        {/* Student Attendance */}
+        <Card>
+          <View style={styles.attendanceHeader}>
+            <Text style={styles.cardTitle}>Student Attendance</Text>
+            <Badge style={styles.attendanceBadge}>
+              <Text style={styles.attendanceBadgeText}>
+                {busInfo.checkedInStudents}/{busInfo.totalStudents} On Board
+              </Text>
+            </Badge>
+          </View>
+
+          {/* Scan Mode Toggle */}
+          <View style={styles.scanModeContainer}>
+            <View style={styles.scanModeInfo}>
+              <Text style={styles.scanModeTitle}>QR Scan Mode</Text>
+              <Text style={styles.scanModeDesc}>Scan student QR codes for quick attendance</Text>
+            </View>
+            <CustomSwitch
+              value={scanMode}
+              onValueChange={setScanMode}
+            />
+          </View>
+          
+          {scanMode && (
+            <View style={styles.qrScanContainer}>
+              <View style={styles.qrScanHeader}>
+                <Camera size={24} color="#2563EB" />
+                <View style={styles.qrScanText}>
+                  <Text style={styles.qrScanTitle}>QR Scanner Active</Text>
+                  <Text style={styles.qrScanDesc}>Point camera at student QR code</Text>
+                </View>
+              </View>
+              <View style={styles.qrScanArea}>
+                <QrCode size={32} color="#93C5FD" />
+              </View>
+            </View>
+          )}
+          
+          <View style={styles.studentsContainer}>
+            {students.map((student) => (
+              <View key={student.id} style={styles.studentItem}>
+                <View style={styles.studentInfo}>
+                  <Text style={styles.studentPhoto}>{student.photo}</Text>
+                  <View>
+                    <Text style={styles.studentName}>{student.name}</Text>
+                    <Text style={styles.studentDetails}>
+                      Grade {student.grade} • {selectedRoute === 'morning' ? student.morningStop : student.eveningStop}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.studentControls}>
+                  <Badge 
+                    variant={student.checkedIn ? "default" : "secondary"}
+                    style={student.checkedIn ? styles.onBoardBadge : styles.waitingBadge}
+                  >
+                    <Text style={student.checkedIn ? styles.onBoardText : styles.waitingText}>
+                      {student.checkedIn ? 'On Board' : 'Waiting'}
+                    </Text>
+                  </Badge>
+                  {scanMode ? (
+                    <TouchableOpacity
+                      style={styles.qrButton}
+                      onPress={() => handleQRScan(student.id)}
+                    >
+                      <QrCode size={12} color="#fff" />
+                    </TouchableOpacity>
+                  ) : (
+                    <CustomSwitch
+                      value={student.checkedIn}
+                      onValueChange={() => toggleStudentStatus(student.id)}
+                      disabled={!tripActive}
+                    />
+                  )}
+                </View>
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        {/* Quick Actions */}
+        <View style={styles.quickActions}>
+          <TouchableOpacity 
+            style={styles.quickActionButton}
+            onPress={() => sendAlert('delay')}
+          >
+            <Clock size={20} color="#6B7280" />
+            <Text style={styles.quickActionText}>Report Delay</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={styles.quickActionButton}
+            onPress={() => sendAlert('arrived')}
+          >
+            <CheckCircle size={20} color="#6B7280" />
+            <Text style={styles.quickActionText}>Arrived at School</Text>
+          </TouchableOpacity>
+        </View>
